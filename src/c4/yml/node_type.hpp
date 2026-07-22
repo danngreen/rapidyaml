@@ -210,8 +210,13 @@ constexpr const NodeType_e FLOW_ML = FLOW_ML1;
 
 constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator|  (NodeType_e lhs, NodeType_e rhs) noexcept { return (NodeType_e)(((type_bits)lhs) | ((type_bits)rhs)); }
 constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator&  (NodeType_e lhs, NodeType_e rhs) noexcept { return (NodeType_e)(((type_bits)lhs) & ((type_bits)rhs)); }
-constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator>> (NodeType_e bits, uint32_t n) noexcept { return (NodeType_e)(((type_bits)bits) >> n); }
-constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator<< (NodeType_e bits, uint32_t n) noexcept { return (NodeType_e)(((type_bits)bits) << n); }
+// These are templates so that overload resolution is an exact match for any
+// integer type of the shift amount. With a fixed uint32_t parameter, targets
+// where uint32_t is unsigned long (eg arm-none-eabi) hit an overload
+// ambiguity vs the builtin operator (each candidate converts one argument),
+// and gcc then resolves to the builtin, which returns an integer.
+template<class I> constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator>> (NodeType_e bits, I n) noexcept { return (NodeType_e)(((type_bits)bits) >> n); }
+template<class I> constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator<< (NodeType_e bits, I n) noexcept { return (NodeType_e)(((type_bits)bits) << n); }
 constexpr C4_ALWAYS_INLINE C4_CONST NodeType_e operator~  (NodeType_e bits) noexcept { return (NodeType_e)(~(type_bits)bits); }
 C4_ALWAYS_INLINE NodeType_e& operator&= (NodeType_e &subject, NodeType_e bits) noexcept { subject = (NodeType_e)((type_bits)subject & (type_bits)bits); return subject; }
 C4_ALWAYS_INLINE NodeType_e& operator|= (NodeType_e &subject, NodeType_e bits) noexcept { subject = (NodeType_e)((type_bits)subject | (type_bits)bits); return subject; }
